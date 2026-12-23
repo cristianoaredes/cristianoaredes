@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://aredes.me/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aredes.me/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aredes.me/pt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aredes.me/"/>
+  </url>
+  <url>
+    <loc>https://aredes.me/pt/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aredes.me/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aredes.me/pt/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aredes.me/"/>
+  </url>
+  <url>
+    <loc>https://aredes.me/work/voxi-jingle-spend-approval/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aredes.me/work/voxi-jingle-spend-approval/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aredes.me/pt/casos/aprovacao-de-gasto-voxi-jingle/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aredes.me/work/voxi-jingle-spend-approval/"/>
+  </url>
+  <url>
+    <loc>https://aredes.me/pt/casos/aprovacao-de-gasto-voxi-jingle/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aredes.me/work/voxi-jingle-spend-approval/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aredes.me/pt/casos/aprovacao-de-gasto-voxi-jingle/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aredes.me/work/voxi-jingle-spend-approval/"/>
+  </url>
+  <url>
+    <loc>https://aredes.me/work/ai-lesson-pipeline/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aredes.me/work/ai-lesson-pipeline/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aredes.me/pt/casos/pipeline-de-aulas-com-ia/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aredes.me/work/ai-lesson-pipeline/"/>
+  </url>
+  <url>
+    <loc>https://aredes.me/pt/casos/pipeline-de-aulas-com-ia/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aredes.me/work/ai-lesson-pipeline/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aredes.me/pt/casos/pipeline-de-aulas-com-ia/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aredes.me/work/ai-lesson-pipeline/"/>
+  </url>
+  <url>
+    <loc>https://aredes.me/work/health-plan-fraud-analysis/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aredes.me/work/health-plan-fraud-analysis/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aredes.me/pt/casos/analise-antifraude-com-agentes/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aredes.me/work/health-plan-fraud-analysis/"/>
+  </url>
+  <url>
+    <loc>https://aredes.me/pt/casos/analise-antifraude-com-agentes/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aredes.me/work/health-plan-fraud-analysis/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aredes.me/pt/casos/analise-antifraude-com-agentes/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aredes.me/work/health-plan-fraud-analysis/"/>
+  </url>
+  <url>
+    <loc>https://aredes.me/work/bank-marketing-agent/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aredes.me/work/bank-marketing-agent/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aredes.me/pt/casos/agente-para-marketing-de-banco/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aredes.me/work/bank-marketing-agent/"/>
+  </url>
+  <url>
+    <loc>https://aredes.me/pt/casos/agente-para-marketing-de-banco/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://aredes.me/work/bank-marketing-agent/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://aredes.me/pt/casos/agente-para-marketing-de-banco/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://aredes.me/work/bank-marketing-agent/"/>
+  </url>
+</urlset>

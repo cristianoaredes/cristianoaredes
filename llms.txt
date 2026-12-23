@@ -1,0 +1,62 @@
+# Cristiano Arêdes
+
+> AI Engineer & Senior Software Engineer, São Paulo, Brazil. I build AI agents, MCP servers and RAG systems that run in production, from the backend to the app. I have worked in software for more than 15 years, including fintech and healthcare.
+
+I am a Forward Deployed Engineer and software architect at Neositten. I own generative AI projects for enterprise clients end to end, from defining the problem to integration, validation and release.
+
+I have been a full-stack engineer since the start of my career, with mobile as my strongest area: Flutter, iOS and Android. I led engineering teams at Neon and Hospital Israelita Albert Einstein, was a mobile architect at Banco BV, and built LEET’s Flutter apps from scratch in Malta.
+
+I have worked with applied AI since 2024. I started with LLM features in Recyco.app, my recycling app in Malta, and with CrewAI and LangChain agents in a podcast generator.
+
+This site is available in English at https://aredes.me/ and in Brazilian Portuguese at https://aredes.me/pt/.
+
+## Work
+
+- [Spend approval in the Voxi Jingle MCP server](https://aredes.me/work/voxi-jingle-spend-approval/): In production. The agent can talk to the studio and request a song, but it cannot approve its own spending.
+- [An AI pipeline that writes lessons for an e-learning platform](https://aredes.me/work/ai-lesson-pipeline/): In production. Seven roles with typed output. The code decides the order, not the model.
+- [Agent-based fraud analysis for a health plan operator](https://aredes.me/work/health-plan-fraud-analysis/): Pilot. No number goes into the report unless it came from a query run in the same session.
+- [An AI agent for the marketing team of a large bank](https://aredes.me/work/bank-marketing-agent/): Pilot. The request was to automate creative work. Discovery showed the bottleneck came before it.
+
+## Products
+
+- [Codebase OPS](https://orqo.pro): An AI SDLC framework from Orqo, my technical brand. It takes a request from brief to delivery with acceptance criteria, security gates and independent review. It works with Claude Code, Codex, Cursor and other coding agents.
+- [Voxi Jingle](https://musica.voxidigital.com.br): A studio for custom jingles and songs made with AI agents, with an OpenAPI-described API and an MCP server with 15 tools.
+- [Wrkout](https://wrkout.com.br): Management software for CrossFit Kids studios. The AI assistant answers parents on WhatsApp, books classes and handles billing.
+- [Rota da Cota](https://rotadacota.orqo.pro): Shows what members of Brazil’s Chamber of Deputies spend from their expense allowance. An LLM reads the data, and every observation links to the underlying entries and the official document.
+- [Me Liga Noel](https://meliganoel.com.br): Santa calls at the scheduled time and talks for up to 2 minutes. It is an AI voice agent, in real time.
+- [Lente](https://lente.orqo.pro): A Chrome extension for capturing a page, marking what matters and building the visual context for LLMs.
+- [Voxly](https://voxly.orqo.pro): Transcribes conversations, identifies who spoke and builds deliverables where every point leads back to its source.
+- [Orqo Studio](https://studio.orqo.pro): A project starts as a conversation, becomes a plan and moves on with agent squads and human approval. Pilot, invite only.
+- [Orqo Indie](https://indie.orqo.pro): Animated characters, backgrounds and effects for 2D games, from the browser or from an AI agent. Pilot, invite only.
+- [Orqo Connect](https://connect.orqo.pro/connect): Connects coding agents to team tools over MCP. Each person authorizes and revokes their own. Pilot, invite only.
+- [HyperPuck](https://apps.apple.com/br/app/hyperpuck-air-hockey/id6825120734): 3D air hockey in Flutter. The opponent sees the puck with a delay, and the scene went from 122 to 29 draw calls.
+- [Minha Restituição IRPF](https://apps.apple.com/br/app/minha-restitui%C3%A7%C3%A3o-irpf/id6765799051): An iPhone app that reads receipts on the device and sorts out the deductions for Brazilian income tax.
+- [Credo Quest](https://apps.apple.com/br/app/credo-quest-catequese/id6844683911): Catechesis in daily missions, built in Flutter.
+
+## Open source
+
+- [MCP DadosBR](https://github.com/cristianoaredes/mcp-dadosbr): Brazilian public data: company registry, postal codes, statistics, central bank, procurement, official gazettes, audit court, court cases and federal comptroller. Read-only, with 5 interactive panels (MCP Apps). 29 tools.
+- [MCP TSE](https://github.com/cristianoaredes/mcp-tse): Brazilian election data. 7 tools.
+- [MCP Orçamento](https://github.com/cristianoaredes/mcp-orcamento): Public budgets and fiscal reports. 8 tools.
+- [MCP Câmara](https://github.com/cristianoaredes/mcp-camara): Data from Brazil’s Chamber of Deputies. 62 tools.
+- [MCP Senado](https://github.com/cristianoaredes/mcp-senado): Data from Brazil’s Federal Senate. An independent project, not run by the Senate. 56 tools.
+- [mcp-mobile-server](https://github.com/cristianoaredes/mcp-mobile-server): Android, iOS and Flutter tooling for agents. 36 tools.
+- [foundationmodels](https://github.com/cristianoaredes/foundationmodels-js): A TypeScript runtime for Apple Foundation Models, with Dart and Swift versions. 10 packages on npm.
+- [super-app-flutter-sample](https://github.com/cristianoaredes/super-app-flutter-sample): A sample modular super app in Flutter, with GoRouter, GetIt and BLoC.
+
+## Articles
+
+- [MCP and the network that connects AI agents](https://medium.com/@cristianoaredes/mcp-e-a-rede-que-conecta-agentes-de-ia-explorando-o-ecossistema-de-hubs-e-registros-essenciais-8c27f0dad617): 2025-05-15, in Portuguese
+- [OpenAI Codex CLI: a guide to AI in the terminal for developers](https://medium.com/@cristianoaredes/openai-codex-cli-guia-de-ia-no-terminal-para-devs-3b9830d31abc): 2025-05-14, in Portuguese
+- [MCP and A2A: how emerging protocols are reshaping software development](https://medium.com/@cristianoaredes/mcp-e-a2a-como-protocolos-emergentes-est%C3%A3o-remodelando-o-desenvolvimento-de-software-a0431e096c53): 2025-04-18, in Portuguese
+- [The AI IDE war](https://medium.com/@cristianoaredes/a-guerra-das-ides-com-ia-o-novo-campo-de-batalha-tecnol%C3%B3gico-e0389ecda32c): 2025-04-15, in Portuguese
+- [llms.txt: Enhancing Web Content for AI Interaction](https://medium.com/@cristianoaredes/llms-txt-enhancing-web-content-for-ai-interaction-9ae0f80c6da6): 2025-04-14, in English
+
+## Optional
+
+- [LinkedIn](https://www.linkedin.com/in/cristianoaredes/)
+- [GitHub](https://github.com/cristianoaredes)
+- [X](https://x.com/cristianoaredes)
+- [Medium](https://medium.com/@cristianoaredes)
+- [npm](https://www.npmjs.com/~cristianoaredes)
+
