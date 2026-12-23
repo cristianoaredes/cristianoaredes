@@ -31,3 +31,10 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Site gerado
+dist/
+.astro/
+public/og/
+public/apple-touch-icon.png
+public/cristiano.png

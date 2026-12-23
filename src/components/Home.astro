@@ -1,0 +1,182 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../layouts/Base.astro';
+import Arrow from './Arrow.astro';
+import Gate from './Gate.astro';
+import RailGlyph from './RailGlyph.astro';
+import Tile from './Tile.astro';
+import portrait from '../assets/cristiano.png';
+import { cases } from '../data/cases';
+import { casePath, fmtDate, htmlLang } from '../data/i18n';
+import * as d from '../data/site';
+import type { Lang } from '../data/types';
+
+interface Props { lang: Lang }
+const { lang: l } = Astro.props;
+const { ui, home, person, SITE } = d;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/{products,apps}/*.png', { eager: true });
+const img = (dir: string, name: string) => files[`../assets/${dir}/${name}.png`].default;
+const url = SITE + (l === 'pt' ? '/pt/' : '/');
+const description = `${home.lead[l]} ${home.sub[l]}`;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url,
+  inLanguage: htmlLang[l],
+  mainEntity: {
+    '@type': 'Person',
+    '@id': `${SITE}/#person`,
+    name: person.name,
+    alternateName: person.fullName,
+    url: `${SITE}/`,
+    image: `${SITE}/cristiano.png`,
+    jobTitle: person.role[l],
+    description,
+    worksFor: { '@type': 'Organization', name: 'Neositten' },
+    address: { '@type': 'PostalAddress', addressLocality: 'São Paulo', addressCountry: 'BR' },
+    sameAs: person.links.map((x) => x.url),
+  },
+};
+const texts = [{ from: 'LinkedIn', list: d.posts }, { from: 'Medium', list: d.articles }];
+const tag = (lang: string) => (lang === l ? '' : lang === 'pt' ? ui.inPt[l] : ui.inEn[l]);
+---
+<Base lang={l} title={home.title[l]} description={description} ogAlt={home.lead[l]} paths={{ pt: '/pt/', en: '/' }} og="home" ld={ld}>
+  <div class="hero">
+    <div class="intro">
+      <h1 class="role">{person.role[l]}</h1>
+      <p class="lead">{home.lead[l]}</p>
+      <p class="sub">{home.sub[l]}</p>
+      <p class="actions"><a class="btn" href="#work">{ui.seeWork[l]}</a><a class="more" href="#contact">{ui.getInTouch[l]}</a></p>
+    </div>
+    <Gate lang={l}><a class="read" href={casePath(cases[0], l)}>{ui.readCase[l]}<Arrow /></a></Gate>
+  </div>
+
+  <section class="sec" id="work" aria-labelledby="h-work">
+    <h2 id="h-work">{ui.work[l]}</h2>
+    <ul class="rows">
+      {cases.map((c, i) => (
+        <li class="case">
+          <h3><a class="vt" href={casePath(c, l)} data-vt={i ? 'fig' : 'gate'}>{c.title[l]}</a></h3>
+          <p>{c.summary[l]}</p>
+          <span class:list={['status', c.status]}>{ui[c.status][l]}</span>
+          <RailGlyph rail={c.rail} />
+          <Arrow />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sec" id="products" aria-labelledby="h-products">
+    <h2 id="h-products">{ui.products[l]}</h2>
+    <div>
+      <ul class="tiles">
+        {d.products.map((p) => (
+          <Tile href={(l === 'en' && p.urlEn) || p.url} name={p.name} text={p.text[l]} src={img('products', p.shot[l])} alt={p.alt[l]}>
+            <span>{p.host}</span>
+            {p.ptOnly && ui.uiPt[l] && <span>{ui.uiPt[l]}</span>}
+          </Tile>
+        ))}
+      </ul>
+      <h3 class="group">{ui.more[l]}</h3>
+      {ui.morePt[l] && <p class="aside">{ui.morePt[l]}</p>}
+      <ul class="tiles small">
+        {d.more.map((p) => (
+          <Tile small href={p.url} name={p.name} text={p.text[l]} src={img('products', p.shot[l])} alt={p.alt[l]}>
+            {p.invite ? <span class="status">{ui.invite[l]}</span> : <span>{p.host}</span>}
+            {p.extra && <a href={p.extra.url}>{p.extra.name}</a>}
+          </Tile>
+        ))}
+      </ul>
+      <h3 class="group">{ui.apps[l]}</h3>
+      <ul class="tiles small">
+        {d.apps.map((a) => (
+          <Tile small href={a.url} name={a.name} text={a.text[l]} src={img('apps', a.shot)} alt={a.alt[l]}>
+            <span>{ui.since[l]} <time datetime={a.since}>{fmtDate(a.since, l)}</time></span>
+            {a.post && <a href={a.post} hreflang="pt-BR">{ui.drawCalls[l]}</a>}
+          </Tile>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="oss" aria-labelledby="h-oss">
+    <h2 id="h-oss">{ui.oss[l]}</h2>
+    <div>
+      <table class="table">
+        <thead><tr><th scope="col">{ui.project[l]}</th><th scope="col">{ui.what[l]}</th><th scope="col" class="num">{ui.tools[l]}</th><th scope="col">{ui.version[l]}</th><th scope="col">{ui.license[l]}</th></tr></thead>
+        <tbody>
+          {d.oss.map((o) => (
+            <tr>
+              <th scope="row"><a href={o.url} class:list={{ mono: o.mono }}>{o.name}</a></th>
+              <td class="desc">{o.text[l]}</td>
+              <td class="mono num">{o.tools && <>{o.tools}<span class="unit"> {ui.toolsUnit[l]}</span></>}</td>
+              <td class="mono extra">{o.version}</td>
+              <td class="mono extra">{o.license}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="notes"><p>{d.glossary[l]}</p><p>{d.downloads[l]}</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="writing" data-nav="" aria-labelledby="h-writing">
+    <h2 id="h-writing">{ui.writing[l]}</h2>
+    <div>
+      {texts.map(({ from, list }, i) => {
+        const Fold = i ? 'details' : 'div';
+        return (
+          <Fold class:list={{ fold: i }}>
+            {i > 0 && <summary>{ui.older[l]}</summary>}
+            <ul class="dated texts">
+              {list.map((p) => (
+                <li>
+                  <time class="when" datetime={p.date}>{fmtDate(p.date, l)}</time>
+                  <span class="org"><a href={p.url} hreflang={p.lang === 'pt' ? 'pt-BR' : 'en'}>{p.title[l]}</a>{tag(p.lang) && <span class="tag"> ({tag(p.lang)})</span>}</span>
+                  <span class="role">{from}</span>
+                </li>
+              ))}
+            </ul>
+          </Fold>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="sec" id="about" aria-labelledby="h-about">
+    <h2 id="h-about">{ui.about[l]}</h2>
+    <div class="bio">
+      <Image src={portrait} alt={ui.portrait[l]} width={352} height={352} quality={80} />
+      <div class="prose">{home.about.map((p) => <p>{p[l]}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="sec" id="experience" data-nav="about" aria-labelledby="h-path">
+    <h2 id="h-path">{ui.path[l]}</h2>
+    <div>
+      <ul class="dated">
+        {d.path.map((x) => <li><span class="when">{x.when[l]}</span><span class="org">{x.org[l]}</span><span class="role">{x.role[l]}</span></li>)}
+      </ul>
+      <h3 class="group">{ui.education[l]}</h3>
+      <ul class="dated">
+        {d.education.map((x) => <li><span class="when">{x.when[l]}</span><span class="org">{x.org[l]}</span><span class="role">{x.role[l]}</span></li>)}
+      </ul>
+      <h3 class="group">{ui.languages[l]}</h3>
+      <p>{d.languages[l]}</p>
+    </div>
+  </section>
+
+  <section class="sec" id="contact" aria-labelledby="h-contact">
+    <h2 id="h-contact">{ui.contact[l]}</h2>
+    <div>
+      <p class="contact">{home.contact[l]}</p>
+      <p class="mail">
+        <a href={`mailto:${person.email}`} id="mail">{person.email}</a>
+        <button class="btn quiet copy" type="button" aria-describedby="mail" data-copied={ui.copied[l]}><span>{ui.copy[l]}</span><span aria-hidden="true">{ui.copied[l]}</span></button>
+        <span class="hush" role="status"></span>
+      </p>
+      <ul class="reach">{person.links.map((x) => <li><a href={x.url}>{x.name}<Arrow out /></a></li>)}</ul>
+    </div>
+  </section>
+</Base>

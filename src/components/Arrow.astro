@@ -1,0 +1,6 @@
+---
+/** Seta de link. `out` indica que o destino é outro site. */
+interface Props { out?: boolean }
+const { out } = Astro.props;
+---
+<svg class:list={['arrow', { out }]} viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d={out ? 'M3 9 9 3M4 3h5v5' : 'M1.5 6h9M7 2.5 10.5 6 7 9.5'} fill="none" stroke="currentColor" stroke-width="1.5" /></svg>

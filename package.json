@@ -1,28 +1,32 @@
 {
-  "name": "cristianoaredes-website",
-  "version": "1.0.0",
+  "name": "aredes-me",
+  "version": "2.0.0",
   "private": true,
-  "description": "Personal website with Playwright E2E testing",
+  "type": "module",
+  "description": "aredes.me: site pessoal de Cristiano Arêdes",
   "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/og.mjs && astro build && node scripts/check-dist.mjs",
+    "preview": "node scripts/serve.mjs 4321",
     "test": "playwright test",
-    "test:mcp": "MCP_URL=http://localhost:7342 playwright test",
-    "test:ui": "playwright test --ui",
-    "test:debug": "PWDEBUG=1 playwright test",
-    "test:report": "playwright show-report",
-    "start": "serve -s . -l 3000",
-    "start:mcp": "npx github:microsoft/playwright-mcp --port 7342",
-    "prepare": "npx playwright install --with-deps"
-  },
-  "devDependencies": {
-    "@playwright/mcp": "github:microsoft/playwright-mcp",
-    "@playwright/test": "^1.44.0",
-    "@types/node": "^22.15.19",
-    "playwright": "^1.44.0"
+    "test:report": "playwright show-report"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.12.0"
   },
-  "cacheDirectories": [
-    "~/.cache/ms-playwright"
-  ]
+  "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource/geist-mono": "^5.3.1",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource/schibsted-grotesk": "^5.3.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.9.1",
+    "satori": "^0.67.1"
+  }
 }

@@ -1,0 +1,46 @@
+---
+/**
+ * Simulação do caso `voxi`: o fluxo para na aprovação e o visitante decide.
+ * Sem JavaScript, é a lista dos quatro passos com a regra escrita no topo.
+ */
+import { cases } from '../data/cases';
+import { gate } from '../data/site';
+import type { Lang } from '../data/types';
+interface Props { lang: Lang }
+const { lang: l } = Astro.props;
+const { nodes } = cases[0].rail;
+const v1 = (s: string) => s.replace('{v}', '1');
+const { title, sub, fine, ...live } = gate;
+const copy = Object.fromEntries(Object.entries(live).map(([k, x]) => [k, x[l]]));
+---
+<figure class="gate" data-gate data-phase="wait" data-copy={JSON.stringify(copy)} aria-labelledby="gate-title">
+  <figcaption>
+    <p class="gate-title" id="gate-title">{title[l]}</p>
+    <p class="gate-sub">{sub[l]}</p>
+  </figcaption>
+  {/* role="list": o Safari tira a semântica de lista quando não há marcador. */}
+  <ol class="steps" role="list">
+    {nodes.map((node, i) => (
+      <li class:list={['step', { key: node.key }]}>
+        <span class="dot" aria-hidden="true"></span>
+        {i < nodes.length - 1 && <span class="seg" aria-hidden="true"><i></i></span>}
+        {i < 3 && <span class="ret" aria-hidden="true"><i></i>{i !== 1 && <u></u>}</span>}
+        <span class:list={['name', { mono: node.mono }]}>{node.t[l]}</span>
+        {i === 0 && <span class="mark mono" data-request>{v1(gate.request[l])}</span>}
+        {node.key && <span class="mark mono" data-seal>{gate.pending[l]}</span>}
+        <span class="what">{node.s[l]}</span>
+      </li>
+    ))}
+  </ol>
+  <div class="desk">
+    <p class="say" role="status">{gate.wait[l]}</p>
+    <div class="acts">
+      <button class="btn" type="button">{gate.approve[l]}</button>
+      <button class="btn quiet" type="button">{gate.asAgent[l]}</button>
+    </div>
+    <div class="fine"><p>{fine[l]}</p><slot /></div>
+  </div>
+</figure>
+<script>
+  import '../scripts/gate';
+</script>

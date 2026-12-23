@@ -1,0 +1,28 @@
+---
+/** Miniatura do trilho de um caso: o mesmo desenho do diagrama, sem texto. */
+import type { Rail } from '../data/types';
+interface Props { rail: Rail }
+const { nodes, loop, fan, bands } = Astro.props.rail;
+const W = 168, H = 44, n = nodes.length;
+const x0 = fan ? 62 : 5, x1 = W - 5;
+const y = loop ? 28 : bands ? 16 : 22;
+const X = (i: number) => x0 + (i * (x1 - x0)) / (n - 1);
+const lines: string[] = [`M${x0} ${y}H${x1}`];
+if (fan) {
+  const gap = 8, top = y - ((fan.count - 1) * gap) / 2;
+  for (let k = 0; k < fan.count; k++) lines.push(`M0 ${top + k * gap}H40`);
+  lines.push(`M40 ${top}V${top + (fan.count - 1) * gap}M40 ${y}H${x0}`);
+}
+nodes.forEach((node, i) => {
+  if (node.parallel && i < n - 1) lines.push(`M${X(i) + 8} ${y}v-6H${X(i + 1) - 8}v6M${X(i) + 8} ${y}v6H${X(i + 1) - 8}v-6`);
+});
+const back = loop && (loop.open ? `M${X(loop.from)} ${y - 7}V8H${X(loop.to) + 6}` : `M${X(loop.from)} ${y - 7}V8H${X(loop.to)}V${y - 8}`);
+const tip = loop && (loop.open ? `M${X(loop.to) + 9} 5l-5 3 5 3z` : `M${X(loop.to) - 3} ${y - 11}h6l-3 5z`);
+---
+<svg class="glyph" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
+  <path class="l" d={lines.join('')} />
+  {back && <path class:list={['l', loop!.key ? 'k' : 'm']} d={back} />}
+  {tip && <path class:list={['t', loop!.key ? 'k' : 'm']} d={tip} />}
+  {bands?.map((_, i) => <path class="l k" d={`M${x0} ${y + 10 + i * 5}H${x1}`} />)}
+  {nodes.map((node, i) => <circle class:list={[{ k: node.key }]} cx={X(i)} cy={y} r={node.key ? 4.5 : 3.5} />)}
+</svg>

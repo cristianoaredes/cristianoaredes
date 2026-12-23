@@ -1,0 +1,6 @@
+---
+import CasePage from '../../../components/CasePage.astro';
+import { cases } from '../../../data/cases';
+export const getStaticPaths = () => cases.map((c) => ({ params: { slug: c.slug.pt }, props: { c } }));
+---
+<CasePage lang="pt" c={Astro.props.c} />

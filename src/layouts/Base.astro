@@ -1,0 +1,128 @@
+---
+import '../styles/global.css';
+import font from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import { Image } from 'astro:assets';
+import avatar from '../assets/cristiano.png';
+import { SITE, person, ui } from '../data/site';
+import { homePath, htmlLang } from '../data/i18n';
+import type { Lang } from '../data/types';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Caminho desta página em cada idioma. Sem ele (404), não há canonical nem hreflang. */
+  paths?: { pt: string; en: string };
+  /** Item do menu a que a página pertence. */
+  here?: string;
+  og: string;
+  ogAlt?: string;
+  ogType?: 'profile' | 'article';
+  ld?: object;
+}
+const { lang, title, description, paths, here, og, ogAlt = title, ogType = 'profile', ld } = Astro.props;
+const other: Lang = lang === 'pt' ? 'en' : 'pt';
+const home = homePath(lang);
+const nav = [['work', ui.work], ['products', ui.products], ['oss', ui.oss], ['about', ui.about], ['contact', ui.contact]] as const;
+const image = `${SITE}/og/${og}-${lang}.png`;
+---
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {paths ? (
+      <>
+        <link rel="canonical" href={SITE + paths[lang]} />
+        <link rel="alternate" hreflang="en" href={SITE + paths.en} />
+        <link rel="alternate" hreflang="pt-BR" href={SITE + paths.pt} />
+        <link rel="alternate" hreflang="x-default" href={SITE + paths.en} />
+        <meta property="og:url" content={SITE + paths[lang]} />
+      </>
+    ) : <meta name="robots" content="noindex" />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={person.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === 'pt' ? 'pt_BR' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'pt' ? 'en_US' : 'pt_BR'} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@cristianoaredes" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      ((root) => {
+        root.classList.add('js');
+        if ('IntersectionObserver' in window) root.classList.add('draw');
+        try { const t = localStorage.getItem('theme'); if (t === 'dark' || t === 'light') root.dataset.theme = t; } catch {}
+
+        // Troca de página: o título acionado vira o título do caso, a miniatura vira o diagrama
+        // e o portão, quando está nas duas páginas, fica no lugar.
+        const one = (s) => document.querySelector(s);
+        const wide = () => innerWidth >= 1200;
+        /** Visível o bastante para acompanhar com os olhos; fora disso, o elemento atravessaria a tela. */
+        const seen = (el) => { const r = el?.getBoundingClientRect(); return !!r && r.top > 40 && r.top + r.height / 2 < innerHeight; };
+        const link = (url) => url && [...document.querySelectorAll('[data-vt]')].find((a) => a.href === url.split('#')[0]);
+        const named = [];
+        const name = (el, value) => { if (el) { el.style.viewTransitionName = value; named.push(el); } };
+        const share = (a) => {
+          name(a, 'case-title');
+          if (wide() && a.dataset.vt === 'fig') name(a.closest('.case, .next').querySelector('.glyph'), 'case-fig');
+        };
+        addEventListener('pageswap', (e) => {
+          if (!e.viewTransition) return;
+          const a = link(e.activation?.entry?.url), fig = one('.fig .wide');
+          if (a) { name(one('h1.vt'), 'none'); share(a); } else if (wide() && seen(fig)) name(fig, 'case-fig');
+          if (seen(one('.gate'))) name(one('.gate'), 'gate');
+        });
+        addEventListener('pagereveal', (e) => {
+          named.splice(0).forEach((el) => { el.style.viewTransitionName = ''; });
+          const h1 = one('h1.vt'), from = window.navigation?.activation?.from?.url;
+          if (h1) h1.style.viewTransitionName = 'case-title';
+          if (!e.viewTransition) return;
+          if (seen(one('.gate'))) name(one('.gate'), 'gate');
+          if (!h1) { const a = link(from); if (a) share(a); }
+          else if (wide() && one('.fig')) { one('.fig').classList.add('done'); name(one('.fig .wide'), 'case-fig'); }
+          e.viewTransition.finished.finally(() => named.splice(0).forEach((el) => { el.style.viewTransitionName = ''; }));
+        });
+      })(document.documentElement);
+    </script>
+    {ld && <script is:inline type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui.skip[lang]}</a>
+    <span class="edge" aria-hidden="true"></span>
+    <header class="top wrap">
+      <a class="brand" href={home}>
+        <Image src={avatar} alt="" width={64} height={64} quality={80} loading="eager" />
+        {person.name}
+      </a>
+      <nav aria-label={ui.nav[lang]} data-here={here}>
+        <ul>{nav.map(([id, label]) => <li><a href={`${home}#${id}`} aria-current={id === here ? 'true' : undefined}>{label[lang]}</a></li>)}</ul>
+        <span class="ink" aria-hidden="true"></span>
+      </nav>
+      <div class="tools">
+        <a class="tool lang" href={paths ? paths[other] : homePath(other)} hreflang={htmlLang[other]} lang={htmlLang[other]}>{ui.other[lang]}</a>
+        <button class="tool theme" type="button" aria-label={ui.themeDark[lang]} data-dark={ui.themeDark[lang]} data-light={ui.themeLight[lang]}>
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor" /></svg>
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap" tabindex="-1"><slot /></main>
+    <footer class="foot wrap">
+      <div><span>{person.fullName}</span><span>{person.place[lang]}</span></div>
+    </footer>
+    <script>
+      import '../scripts/ui';
+    </script>
+  </body>
+</html>

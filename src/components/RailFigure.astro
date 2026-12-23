@@ -1,0 +1,142 @@
+---
+/** Diagrama em "trilho": pontos são etapas, a cor de destaque marca onde alguém pode dizer não. */
+import type { Lang, Rail } from '../data/types';
+interface Props { rail: Rail; lang: Lang }
+const { rail, lang } = Astro.props;
+
+const fold = (s: string, max: number) => {
+  const out: string[] = [];
+  let line = '';
+  for (const w of s.split(' ')) {
+    if (line && (line + ' ' + w).length > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w;
+  }
+  return [...out, line];
+};
+/** Quebra o texto na largura dada e equilibra as linhas, para não sobrar palavra solta. */
+const wrap = (s: string, width: number, ch = 7.2) => {
+  let max = Math.floor(width / ch), lines = fold(s, max);
+  for (let next = fold(s, max - 1); next.length === lines.length && Math.max(...next.map((x) => x.length)) < max; next = fold(s, max - 1)) { max -= 1; lines = next; }
+  return lines;
+};
+type Seg = { x: number; y: number; w: number; h: number; c: string; d: 'dx' | 'dy'; rev?: boolean; i: number };
+type Txt = { x: number; y: number; s: string; c: string; i: number };
+type Dot = { x: number; y: number; k?: boolean; i: number };
+type Tri = { p: string; c: string; i: number };
+const S = 1.5;
+const hz = (x1: number, x2: number, y: number, i: number, c = 'ln'): Seg => ({ x: Math.min(x1, x2), y: y - S / 2, w: Math.abs(x2 - x1), h: S, c, d: 'dx', rev: x2 < x1, i });
+const vt = (x: number, y1: number, y2: number, i: number, c = 'ln'): Seg => ({ x: x - S / 2, y: Math.min(y1, y2), w: S, h: Math.abs(y2 - y1), c, d: 'dy', rev: y2 < y1, i });
+const { nodes, loop, fan, bands } = rail;
+const n = nodes.length;
+const loopC = loop?.key ? 'lk' : 'lm';
+
+function wide() {
+  const W = 1120, segs: Seg[] = [], txts: Txt[] = [], dots: Dot[] = [], tris: Tri[] = [];
+  const fanW = fan ? 330 : 0, pitch = (W - fanW) / n;
+  const y = loop ? 66 : fan ? 104 : 10;
+  const X = (i: number) => 6 + fanW + i * pitch;
+  let bottom = y;
+  if (fan) {
+    txts.push({ x: 0, y: 12, s: fan.label[lang], c: 's', i: 0 });
+    const top = y - ((fan.count - 1) * 36) / 2 + 12;
+    for (let k = 0; k < fan.count; k++) {
+      const fy = top + k * 36;
+      txts.push({ x: 0, y: fy + 5, s: `${fan.each[lang]} ${k + 1}`, c: '', i: 0 });
+      segs.push(hz(78, 250, fy, 1));
+      bottom = Math.max(bottom, fy);
+    }
+    segs.push(vt(250, top, top + (fan.count - 1) * 36, 3));
+    segs.push(hz(250, X(0), y + 12, 4));
+  }
+  const ry = fan ? y + 12 : y;
+  const base = fan ? 4 : 0;
+  nodes.forEach((node, i) => {
+    const x = X(i), k = base + i * 2;
+    dots.push({ x, y: ry, k: node.key, i: k });
+    if (i < n - 1) {
+      segs.push(hz(x, X(i + 1), ry, k + 1));
+      if (node.parallel) for (const o of [-9, 9]) {
+        segs.push(vt(x + 18, ry, ry + o, k + 1), hz(x + 18, X(i + 1) - 18, ry + o, k + 1), vt(X(i + 1) - 18, ry + o, ry, k + 2));
+      }
+    }
+    let ty = ry + 33;
+    txts.push({ x: x - 5, y: ty, s: node.t[lang], c: (node.mono ? 'm ' : '') + (node.key ? 'k' : ''), i: k });
+    for (const l of wrap(node.s[lang], pitch - 24)) { ty += 20; txts.push({ x: x - 5, y: ty, s: l, c: 's', i: k }); }
+    bottom = Math.max(bottom, ty);
+  });
+  if (loop) {
+    const a = X(loop.from), b = X(loop.to), ly = 26, k = base + loop.from * 2 + 1, c = 's' + (loop.key ? ' k' : '');
+    segs.push(vt(a, ry - 10, ly, k, loopC));
+    if (loop.open) {
+      segs.push(hz(a, b + 8, ly, k + 1, loopC));
+      tris.push({ p: `${b + 9},${ly - 4} ${b + 9},${ly + 4} ${b + 2},${ly}`, c: loopC, i: k + 2 });
+      txts.push({ x: b - 6, y: ly + 4, s: loop.label[lang], c: c + ' end', i: k + 3 });
+    } else {
+      segs.push(hz(a, b, ly, k + 1, loopC), vt(b, ly, ry - 14, k + 3, loopC));
+      tris.push({ p: `${b - 4},${ry - 16} ${b + 4},${ry - 16} ${b},${ry - 9}`, c: loopC, i: k + 4 });
+      txts.push({ x: b, y: 14, s: loop.label[lang], c, i: k + 2 });
+    }
+  }
+  const bandX = Math.max(0, ...(bands ?? []).map((t) => t[lang].length)) * 7.4 + 12;
+  bands?.forEach((t, i) => {
+    bottom += i ? 24 : 28;
+    txts.push({ x: 1, y: bottom + 4, s: t[lang], c: 's k', i: base + n * 2 + i });
+    segs.push(hz(bandX, X(n - 1) + 5, bottom, base + n * 2 + i, 'lk'));
+  });
+  return { W, H: bottom + 8, segs, txts, dots, tris };
+}
+
+function narrow() {
+  const W = 320, segs: Seg[] = [], txts: Txt[] = [], dots: Dot[] = [], tris: Tri[] = [];
+  const x = loop && !loop.open ? 28 : 6, tx = x + 20;
+  let y = 8, k = 0;
+  const ys: number[] = [];
+  if (fan) {
+    txts.push({ x: 0, y: 12, s: fan.label[lang], c: 's', i: 0 });
+    for (let f = 0; f < fan.count; f++) segs.push(vt(x + f * 12, 26, 52, 0));
+    segs.push(hz(x + (fan.count - 1) * 12, x, 52, 1), vt(x, 52, 78, 2));
+    y = 78; k = 3;
+  }
+  nodes.forEach((node, i) => {
+    ys.push(y);
+    dots.push({ x, y, k: node.key, i: k });
+    txts.push({ x: tx, y: y + 5, s: node.t[lang], c: (node.mono ? 'm ' : '') + (node.key ? 'k' : ''), i: k });
+    let ty = y + 5;
+    for (const l of wrap(node.s[lang], W - tx)) { ty += 20; txts.push({ x: tx, y: ty, s: l, c: 's', i: k }); }
+    if (loop?.from === i) for (const l of wrap(loop.label[lang], W - tx)) { ty += 20; txts.push({ x: tx, y: ty, s: l, c: 's' + (loop.key ? ' k' : ''), i: k }); }
+    const ny = ty + 30;
+    if (i < n - 1) {
+      segs.push(vt(x, y, ny, k + 1));
+      if (node.parallel) for (const o of [-6, 6]) segs.push(vt(x + o, y + 14, ny - 14, k + 1), hz(x, x + o, y + 14, k + 1), hz(x + o, x, ny - 14, k + 1));
+      y = ny;
+    } else y = ty;
+    k += 2;
+  });
+  if (loop) {
+    const a = ys[loop.from], b = ys[loop.to];
+    // Retorno aberto: na vertical, uma seta apontaria para a etapa de cima. O texto em destaque basta.
+    if (!loop.open) {
+      segs.push(hz(x - 9, 6, a, k, loopC), vt(6, a, b, k + 1, loopC), hz(6, x - 13, b, k + 2, loopC));
+      tris.push({ p: `${x - 15},${b - 4} ${x - 15},${b + 4} ${x - 8},${b}`, c: loopC, i: k + 3 });
+    }
+  }
+  bands?.forEach((t, i) => {
+    y += i ? 14 : 30;
+    segs.push(hz(0, W, y, k + i, 'lk'));
+    txts.push({ x: 0, y: y + 22, s: t[lang], c: 's k', i: k + i });
+    y += 24;
+  });
+  return { W, H: y + 8, segs, txts, dots, tris };
+}
+const views = [['wide', wide()], ['narrow', narrow()]] as const;
+---
+<figure class="fig" data-fig>
+  {views.map(([name, v]) => (
+    <svg class={name} viewBox={`0 0 ${v.W} ${v.H}`} width={v.W} height={v.H} role="img" aria-label={rail.alt[lang]}>
+      {v.segs.map((s) => <rect class:list={[s.c, s.d, { rev: s.rev }]} x={s.x} y={s.y} width={s.w} height={s.h} style={`--i:${s.i}`} />)}
+      {v.dots.map((d) => <circle class:list={['fd', d.k ? 'lk' : 'dot']} cx={d.x} cy={d.y} r="5.5" style={`--i:${d.i}`} />)}
+      {v.tris.map((t) => <polygon class:list={['fd', t.c]} points={t.p} style={`--i:${t.i}`} />)}
+      {v.txts.map((t) => <text class:list={['fd', t.c]} x={t.x} y={t.y} style={`--i:${t.i}`}>{t.s}</text>)}
+    </svg>
+  ))}
+  <figcaption>{rail.caption[lang]} <slot /></figcaption>
+</figure>

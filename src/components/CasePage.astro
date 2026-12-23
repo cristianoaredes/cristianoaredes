@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from './Arrow.astro';
+import Gate from './Gate.astro';
+import RailFigure from './RailFigure.astro';
+import RailGlyph from './RailGlyph.astro';
+import { cases, stackItem } from '../data/cases';
+import { casePath, fmtDate, homePath, htmlLang } from '../data/i18n';
+import { SITE, person, ui } from '../data/site';
+import type { Case, Lang } from '../data/types';
+
+interface Props { lang: Lang; c: Case }
+const { lang: l, c } = Astro.props;
+/** O primeiro caso tem a simulação no lugar do diagrama. */
+const live = c === cases[0];
+const next = cases[(cases.indexOf(c) + 1) % cases.length];
+const paths = { pt: casePath(c, 'pt'), en: casePath(c, 'en') };
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: c.title[l],
+  description: c.summary[l],
+  datePublished: '2026-12-22',
+  isBasedOn: c.post,
+  inLanguage: htmlLang[l],
+  url: SITE + paths[l],
+  image: `${SITE}/og/${c.id}-${l}.png`,
+  author: { '@type': 'Person', '@id': `${SITE}/#person`, name: person.name, url: `${SITE}/` },
+};
+---
+<Base lang={l} title={`${c.title[l]} | ${person.name}`} description={c.summary[l]} paths={paths} here="work" og={c.id} ogType="article" ld={ld}>
+  <article class="case-body">
+    <div class:list={['case-top', { live }]}>
+      <header class="case-head">
+        <p class="crumb"><a href={`${homePath(l)}#work`}><Arrow />{ui.work[l]}</a></p>
+        <h1 class="vt" style="view-transition-name:case-title">{c.title[l]}</h1>
+        <p class="summary">{c.summary[l]}</p>
+        <dl class="facts">
+          <div><dt>{ui.situation[l]}</dt><dd class:list={['status', c.status]}>{ui[c.status][l]}{c.note && `, ${c.note[l]}`}</dd></div>
+          <div><dt>{ui.stack[l]}</dt><dd>{c.stack.map((s) => stackItem(s, l)).join(', ')}</dd></div>
+          <div><dt>{ui.source[l]}</dt><dd><a href={c.post} hreflang="pt-BR">{ui.postOf[l].replace('{d}', fmtDate(c.date, l))}</a></dd></div>
+        </dl>
+      </header>
+      {live ? <Gate lang={l} /> : <RailFigure rail={c.rail} lang={l} />}
+    </div>
+
+    <section class="sec"><h2>{ui.context[l]}</h2><div class="prose">{c.context.map((p) => <p>{p[l]}</p>)}</div></section>
+    <section class="sec">
+      <h2>{ui.decided[l]}</h2>
+      <ol class="decisions">{c.decisions.map((x) => <li><h3>{x.what[l]}</h3><p>{x.why[l]}</p></li>)}</ol>
+    </section>
+    <section class="sec"><h2>{ui.how[l]}</h2><div class="prose">{c.how.map((p) => <p>{p[l]}</p>)}</div></section>
+    {c.proof && <section class="sec"><h2>{ui.proof[l]}</h2><p class="prose">{c.proof[l]}</p></section>}
+  </article>
+  <nav class="next" aria-label={ui.next[l]}>
+    <p>{ui.next[l]}</p>
+    <a class="vt" href={casePath(next, l)} data-vt={next === cases[0] ? 'gate' : 'fig'}>{next.title[l]}</a>
+    <RailGlyph rail={next.rail} />
+    <Arrow />
+  </nav>
+</Base>
